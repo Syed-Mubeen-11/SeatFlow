@@ -11,7 +11,7 @@ The platform focuses on reliable seat inventory management, including
 temporary holds, automatic expiry handling, idempotent booking
 confirmation, and concurrency-safe updates that prevent overselling.
 
-**Live application:** <https://seatflow-hwyh.onrender.com>
+**Live Application:** [Visit SeatFlow](https://seatflow-hwyh.onrender.com)
 
 ------------------------------------------------------------------------
 
