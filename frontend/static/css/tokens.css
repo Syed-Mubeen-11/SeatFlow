@@ -1,0 +1,142 @@
+/* ==========================================================================
+   SeatFlow — Official Sunset Luxe Design Tokens
+   Centralized CSS custom properties for Light and Dark themes.
+   ========================================================================== */
+
+:root {
+    /* Sunset Luxe — Light Theme Palette */
+    --primary: #E65B83;
+    --primary-hover: #D44771;
+    --primary-soft: rgba(230, 91, 131, 0.12);
+    --primary-contrast: #FFFFFF;
+
+    --secondary: #F59E9B;
+    --secondary-soft: rgba(245, 158, 155, 0.18);
+
+    --accent: #D99A42;
+    --accent-soft: rgba(217, 154, 66, 0.14);
+
+    --background: #FFF6F6;
+    --surface: #FFFFFF;
+    --surface-subtle: #FFF0F2;
+    --surface-hover: #FDF3F5;
+
+    --text: #30232A;
+    --muted: #796B72;
+    --border: #F1DDE2;
+    --border-strong: #E4C4CD;
+
+    /* Semantic Status Colours */
+    --success: #1E8E5A;
+    --success-soft: rgba(30, 142, 90, 0.12);
+    --warning: #D97706;
+    --warning-soft: rgba(217, 119, 6, 0.13);
+    --danger: #D13B4B;
+    --danger-soft: rgba(209, 59, 75, 0.12);
+    --info: #796B72;
+    --info-soft: rgba(121, 107, 114, 0.12);
+
+    /* Radii — crisp editorial geometry */
+    --radius-card: 12px;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 6px;
+    --radius-btn: 8px;
+    --radius-pill: 9999px;
+
+    /* Shadows — restrained, border-led elevation */
+    --shadow-xs: 0 1px 2px rgba(48, 35, 42, 0.04);
+    --shadow-sm: 0 1px 3px rgba(48, 35, 42, 0.05), 0 1px 2px rgba(48, 35, 42, 0.03);
+    --shadow-md: 0 6px 18px rgba(48, 35, 42, 0.07);
+    --shadow-lg: 0 14px 32px rgba(48, 35, 42, 0.1);
+
+    /* Spacing Scale */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* Typography */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --leading-tight: 1.25;
+    --leading-normal: 1.55;
+
+    /* Transitions */
+    --transition-fast: 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-base: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Layout & Container Widths */
+    --container-max: 1280px;
+    --sidebar-width: 248px;
+    --topbar-height: 64px;
+
+    /* Focus Ring */
+    --focus-ring: 0 0 0 3px rgba(230, 91, 131, 0.28);
+
+    /* Bootstrap 5 Variable Alignment */
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--border);
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--border);
+}
+
+[data-theme="dark"] {
+    /* Sunset Luxe — Dark Theme Palette */
+    --primary: #FF9DB7;
+    --primary-hover: #FFB4C8;
+    --primary-soft: rgba(255, 157, 183, 0.16);
+    --primary-contrast: #251923;
+
+    --secondary: #F59E9B;
+    --secondary-soft: rgba(245, 158, 155, 0.18);
+
+    --accent: #D99A42;
+    --accent-soft: rgba(217, 154, 66, 0.2);
+
+    --background: #251923;
+    --surface: #382538;
+    --surface-subtle: #2F1F2E;
+    --surface-hover: #422D42;
+
+    --text: #FFF5F7;
+    --muted: #D1BEC8;
+    --border: #543C4D;
+    --border-strong: #6D4E64;
+
+    /* Semantic Status Colours (High-contrast on #382538 / #251923) */
+    --success: #4ADE80;
+    --success-soft: rgba(74, 222, 128, 0.16);
+    --warning: #FBBF24;
+    --warning-soft: rgba(251, 191, 36, 0.18);
+    --danger: #FB7185;
+    --danger-soft: rgba(251, 113, 133, 0.18);
+    --info: #D1BEC8;
+    --info-soft: rgba(209, 190, 200, 0.14);
+
+    /* Shadows tuned for dark surfaces */
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
+    --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 12px 28px rgba(0, 0, 0, 0.34);
+    --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.42);
+
+    --focus-ring: 0 0 0 3px rgba(255, 157, 183, 0.35);
+
+    --bs-body-bg: var(--background);
+    --bs-body-color: var(--text);
+    --bs-border-color: var(--border);
+    --bs-card-bg: var(--surface);
+    --bs-card-border-color: var(--border);
+}

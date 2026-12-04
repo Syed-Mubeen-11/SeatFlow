@@ -1,0 +1,14 @@
+<div class="sf-stat-card">
+    <div class="sf-stat-top">
+        <div class="sf-stat-label">{{ label }}</div>
+        <div class="sf-stat-icon tone-{{ tone|default:'primary' }}" aria-hidden="true">
+            <i data-lucide="{{ icon|default:'bar-chart-2' }}" style="width: 16px; height: 16px;"></i>
+        </div>
+    </div>
+    <div>
+        <div class="sf-stat-value">{{ value }}</div>
+        {% if meta %}
+            <div class="sf-stat-meta">{{ meta }}</div>
+        {% endif %}
+    </div>
+</div>

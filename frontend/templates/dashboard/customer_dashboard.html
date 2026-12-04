@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/dashboard.css' %}?v=2" rel="stylesheet">
+<link href="{% static 'css/events.css' %}?v=2" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Welcome back!</h1>
+        <p class="sf-page-subtitle">Discover experiences and manage your reservations.</p>
+    </div>
+    <div class="sf-quick-actions">
+        <a href="{% url 'events:explore' %}" class="btn-sf-primary">
+            <i data-lucide="compass" style="width: 16px; height: 16px;"></i>
+            <span>Explore Events</span>
+        </a>
+        <a href="{% url 'bookings:active_holds' %}" class="btn-sf-secondary">
+            <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+            <span>Active Holds</span>
+        </a>
+        <a href="{% url 'bookings:my_bookings' %}" class="btn-sf-secondary">
+            <i data-lucide="ticket" style="width: 16px; height: 16px;"></i>
+            <span>My Bookings</span>
+        </a>
+    </div>
+</div>
+
+<!-- Four Core Statistics Cards (PostgreSQL-backed) -->
+<section aria-label="Platform and reservation statistics" class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Total Events" value=total_events icon="calendar" tone="primary" meta="Published in SeatFlow" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Total Capacity" value=total_capacity icon="users" tone="accent" meta="Combined venue seats" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Available Seats" value=available_seats icon="armchair" tone="success" meta="Open across all events" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Confirmed Bookings" value=confirmed_bookings_count icon="ticket-check" tone="warning" meta="Your confirmed passes" %}
+    </div>
+</section>
+
+<!-- Active Holds Banner / Section -->
+{% if active_holds %}
+<section class="mb-5" aria-label="Active seat holds">
+    <div class="sf-section-header">
+        <h2 class="sf-section-title">Active Holds</h2>
+        <a href="{% url 'bookings:active_holds' %}" class="small fw-semibold">View all holds &rarr;</a>
+    </div>
+    <div class="row g-3">
+        {% for hold in active_holds %}
+            <div class="col-12 col-md-6">
+                <div class="sf-hold-banner">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="sf-booking-ref">{{ hold.reference }}</span>
+                            {% include 'components/_status_badge.html' with status=hold.display_status %}
+                        </div>
+                        <div class="fw-bold">{{ hold.event.title }}</div>
+                        <div class="small text-muted-sf">
+                            {{ hold.seats_count }} seat{{ hold.seats_count|pluralize }} &middot; {{ hold.event.date|date:"M j, Y" }}
+                        </div>
+                    </div>
+                    <div class="text-md-end">
+                        <div class="small text-muted-sf">Expires in</div>
+                        <div class="sf-countdown-timer" data-expires-at="{{ hold.expires_at|date:'c' }}">--:--</div>
+                        <a href="{% url 'events:detail' hold.event.slug %}" class="btn-sf-primary py-1 px-3 mt-2" style="min-height: 34px;">
+                            Review Hold
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<!-- Upcoming Events -->
+<section class="mb-5" aria-label="Upcoming events">
+    <div class="sf-section-header">
+        <h2 class="sf-section-title">Upcoming Events</h2>
+        <a href="{% url 'events:explore' %}?date_filter=upcoming" class="small fw-semibold">Browse all upcoming &rarr;</a>
+    </div>
+
+    {% if upcoming_events %}
+        <div class="row g-4">
+            {% for event in upcoming_events %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    {% include 'components/_event_card.html' with event=event %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        {% url 'events:explore' as explore_url %}
+        {% include 'components/_empty_state.html' with icon="calendar-search" title="No upcoming events yet" message="New experiences will appear here once organisers publish upcoming dates." action_url=explore_url action_label="Explore All Events" action_icon="compass" %}
+    {% endif %}
+</section>
+
+<!-- Recently Viewed & Recent Bookings -->
+<div class="row g-4">
+    <div class="col-12 col-lg-6">
+        <section class="sf-card h-100" aria-label="Recently viewed events">
+            <div class="sf-card-header">
+                <h2 class="sf-section-title">Recently Viewed Events</h2>
+                <a href="{% url 'events:explore' %}" class="small fw-semibold">Discover more</a>
+            </div>
+            {% if recently_viewed_events %}
+                <div>
+                    {% for event in recently_viewed_events %}
+                        <a href="{% url 'events:detail' event.slug %}" class="sf-mini-event-row text-decoration-none">
+                            {% if event.image %}
+                                <img src="{{ event.image.url }}" alt="{{ event.title }}" class="sf-mini-thumb">
+                            {% else %}
+                                <img src="{% static event.cover_static_path %}" alt="{{ event.title }}" class="sf-mini-thumb">
+                            {% endif %}
+                            <div class="sf-mini-event-body">
+                                <div class="fw-semibold text-truncate" style="color: var(--text);">{{ event.title }}</div>
+                                <div class="small text-muted-sf text-truncate">{{ event.date|date:"M j, Y" }} &middot; {{ event.venue }}</div>
+                            </div>
+                            <div class="sf-mini-event-meta">
+                                {% include 'components/_status_badge.html' with status=event.availability_state %}
+                                <div class="small text-muted-sf mt-1">{{ event.available_seats }} left</div>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="sf-card-body text-center py-5">
+                    <p class="text-muted-sf mb-3">Events you inspect will appear here for quick access.</p>
+                    <a href="{% url 'events:explore' %}" class="btn-sf-secondary">Start Browsing</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <section class="sf-card h-100" aria-label="Recent bookings">
+            <div class="sf-card-header">
+                <h2 class="sf-section-title">Recent Bookings</h2>
+                <a href="{% url 'bookings:my_bookings' %}" class="small fw-semibold">View all</a>
+            </div>
+            {% if recent_bookings %}
+                <div>
+                    {% for booking in recent_bookings %}
+                        <a href="{% url 'bookings:detail' booking.reference %}" class="sf-mini-event-row is-no-thumb text-decoration-none">
+                            <div class="sf-mini-event-body">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="sf-booking-ref">{{ booking.reference }}</span>
+                                    <span class="small text-muted-sf">{{ booking.seats_count }} seat{{ booking.seats_count|pluralize }}</span>
+                                </div>
+                                <div class="fw-semibold text-truncate" style="color: var(--text);">{{ booking.event.title }}</div>
+                                <div class="small text-muted-sf text-truncate">{{ booking.event.date|date:"M j, Y" }} &middot; {{ booking.event.start_time|time:"g:i A" }}</div>
+                            </div>
+                            <div class="sf-mini-event-meta">
+                                {% include 'components/_status_badge.html' with status=booking.display_status %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="sf-card-body text-center py-5">
+                    <p class="text-muted-sf mb-3">You haven't placed any reservations yet.</p>
+                    <a href="{% url 'events:explore' %}" class="btn-sf-primary">Find an Event</a>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

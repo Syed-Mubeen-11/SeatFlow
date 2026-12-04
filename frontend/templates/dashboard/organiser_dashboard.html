@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Organiser Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/dashboard.css' %}?v=2" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Organiser Dashboard</h1>
+        <p class="sf-page-subtitle">
+            Monitor capacity, seat holds, and reservations across your own SeatFlow events.
+        </p>
+    </div>
+    <div class="sf-quick-actions">
+        <a href="{% url 'events:create' %}" class="btn-sf-primary">
+            <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+            <span>Create Event</span>
+        </a>
+        <a href="{% url 'events:manage_list' %}" class="btn-sf-secondary">
+            <i data-lucide="calendar-cog" style="width: 16px; height: 16px;"></i>
+            <span>Manage Events</span>
+        </a>
+        <a href="{% url 'bookings:organiser_overview' %}" class="btn-sf-secondary">
+            <i data-lucide="ticket-check" style="width: 16px; height: 16px;"></i>
+            <span>Booking Overview</span>
+        </a>
+    </div>
+</div>
+
+<!-- Organiser Statistics (Strictly Scoped to Request User's Events) -->
+<section aria-label="Organiser event statistics" class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Total Events" value=total_events_created icon="calendar-plus" tone="primary" meta="Owned by your workspace" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Total Capacity" value=total_capacity icon="users" tone="accent" meta="Total seats configured" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Available Seats" value=available_seats icon="armchair" tone="warning" meta=active_holds_seats|stringformat:"s seats currently held" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Confirmed Bookings" value=confirmed_bookings_seats icon="check-circle-2" tone="success" meta="Confirmed seats reserved" %}
+    </div>
+</section>
+
+<div class="row g-4">
+    <!-- Recent Events & Capacity Overview -->
+    <div class="col-12 col-xl-7">
+        <section class="sf-card h-100" aria-label="Your recent events">
+            <div class="sf-card-header">
+                <h2 class="sf-section-title">Your Events &amp; Capacity</h2>
+                <a href="{% url 'events:manage_list' %}" class="small fw-semibold">Manage all &rarr;</a>
+            </div>
+            {% if recent_events %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Event</th>
+                                <th>Availability</th>
+                                <th>Capacity</th>
+                                <th class="pe-4 text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in recent_events %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="fw-semibold">{{ event.title }}</div>
+                                        <div class="small text-muted-sf">{{ event.date|date:"M j, Y" }} &middot; {{ event.venue }}</div>
+                                    </td>
+                                    <td>
+                                        {% include 'components/_status_badge.html' with status=event.availability_state %}
+                                    </td>
+                                    <td style="min-width: 150px;">
+                                        <div class="small fw-semibold mb-1">
+                                            {{ event.available_seats }} / {{ event.total_capacity }} free
+                                        </div>
+                                        <div class="sf-progress">
+                                            <div class="sf-progress-bar {% if event.availability_state == 'limited' %}is-limited{% elif event.availability_state == 'sold_out' %}is-sold-out{% endif %}"
+                                                 style="width: {{ event.occupancy_percent }}%;"></div>
+                                        </div>
+                                    </td>
+                                    <td class="pe-4 text-end">
+                                        <a href="{% url 'events:manage_detail' event.slug %}" class="btn-sf-secondary py-1 px-3" style="min-height: 34px;">
+                                            Manage
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="p-4">
+                    {% url 'events:create' as create_url %}
+                    {% include 'components/_empty_state.html' with icon="calendar-plus" title="No events created yet" message="Publish your first event to configure venue capacity and monitor live reservations." action_url=create_url action_label="Create Event" action_icon="plus" %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <!-- Booking Overview -->
+    <div class="col-12 col-xl-5">
+        <section class="sf-card h-100" aria-label="Recent booking activity">
+            <div class="sf-card-header">
+                <h2 class="sf-section-title">Booking Overview</h2>
+                <a href="{% url 'bookings:organiser_overview' %}" class="small fw-semibold">Full list &rarr;</a>
+            </div>
+            {% if recent_bookings %}
+                <div>
+                    {% for booking in recent_bookings %}
+                        <a href="{% url 'bookings:detail' booking.reference %}" class="sf-mini-event-row is-no-thumb text-decoration-none">
+                            <div class="sf-mini-event-body">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="sf-booking-ref">{{ booking.reference }}</span>
+                                    <span class="small text-muted-sf">{{ booking.seats_count }} seat{{ booking.seats_count|pluralize }}</span>
+                                </div>
+                                <div class="fw-semibold text-truncate" style="color: var(--text);">{{ booking.event.title }}</div>
+                                <div class="small text-muted-sf text-truncate">{{ booking.customer.full_name }}</div>
+                            </div>
+                            <div class="sf-mini-event-meta">
+                                {% include 'components/_status_badge.html' with status=booking.display_status %}
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="sf-card-body text-center py-5">
+                    <p class="text-muted-sf mb-0">Reservations placed on your events will appear here.</p>
+                </div>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

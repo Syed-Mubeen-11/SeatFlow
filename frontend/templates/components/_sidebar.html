@@ -1,0 +1,174 @@
+<aside id="sfSidebar" class="sf-sidebar" aria-label="Primary Navigation">
+    <div class="sf-sidebar-brand">
+        <a href="{% if user.is_authenticated %}{% url 'core:dashboard' %}{% else %}{% url 'events:explore' %}{% endif %}" class="sf-brand-link">
+            <span class="sf-brand-mark" aria-hidden="true">
+                <i data-lucide="ticket" style="width: 20px; height: 20px;"></i>
+            </span>
+            <span>SeatFlow</span>
+        </a>
+        <button id="sfCloseSidebarBtn" type="button" class="btn-sf-icon d-lg-none" aria-label="Close navigation menu">
+            <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+        </button>
+    </div>
+
+    <div class="sf-sidebar-body">
+        {% if user.is_authenticated %}
+            {% if user.is_organiser %}
+                <div>
+                    <div class="sf-nav-label">Organiser Studio</div>
+                    <ul class="sf-nav-list">
+                        <li>
+                            <a href="{% url 'core:dashboard' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+                                <i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'events:create' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'create' %}is-active{% endif %}">
+                                <i data-lucide="plus-circle" style="width: 18px; height: 18px;"></i>
+                                <span>Create Event</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'events:manage_list' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'manage_list' or request.resolver_match.url_name == 'manage_detail' %}is-active{% endif %}">
+                                <i data-lucide="calendar-cog" style="width: 18px; height: 18px;"></i>
+                                <span>Manage Events</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'bookings:organiser_overview' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'organiser_overview' or request.resolver_match.url_name == 'detail' and request.resolver_match.app_name == 'bookings' %}is-active{% endif %}">
+                                <i data-lucide="ticket-check" style="width: 18px; height: 18px;"></i>
+                                <span>Booking Overview</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <div class="sf-nav-label">Discover</div>
+                    <ul class="sf-nav-list">
+                        <li>
+                            <a href="{% url 'events:explore' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'explore' or request.resolver_match.url_name == 'detail' and request.resolver_match.app_name == 'events' %}is-active{% endif %}">
+                                <i data-lucide="compass" style="width: 18px; height: 18px;"></i>
+                                <span>Explore Events</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            {% else %}
+                <div>
+                    <div class="sf-nav-label">Customer Workspace</div>
+                    <ul class="sf-nav-list">
+                        <li>
+                            <a href="{% url 'core:dashboard' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'dashboard' %}is-active{% endif %}">
+                                <i data-lucide="layout-dashboard" style="width: 18px; height: 18px;"></i>
+                                <span>Dashboard</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'events:explore' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'explore' or request.resolver_match.url_name == 'detail' and request.resolver_match.app_name == 'events' %}is-active{% endif %}">
+                                <i data-lucide="compass" style="width: 18px; height: 18px;"></i>
+                                <span>Explore Events</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'bookings:my_bookings' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'my_bookings' or request.resolver_match.url_name == 'detail' and request.resolver_match.app_name == 'bookings' %}is-active{% endif %}">
+                                <i data-lucide="ticket" style="width: 18px; height: 18px;"></i>
+                                <span>My Bookings</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{% url 'bookings:active_holds' %}"
+                               class="sf-nav-link {% if request.resolver_match.url_name == 'active_holds' %}is-active{% endif %}">
+                                <i data-lucide="clock" style="width: 18px; height: 18px;"></i>
+                                <span>Active Holds</span>
+                                {% if active_holds_badge_count > 0 %}
+                                    <span class="sf-nav-badge">{{ active_holds_badge_count }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            {% endif %}
+
+            <div>
+                <div class="sf-nav-label">Account</div>
+                <ul class="sf-nav-list">
+                    <li>
+                        <a href="{% url 'accounts:settings' %}"
+                           class="sf-nav-link {% if request.resolver_match.url_name == 'settings' %}is-active{% endif %}">
+                            <i data-lucide="settings" style="width: 18px; height: 18px;"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="sf-nav-link">
+                                <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                                <span>Logout</span>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        {% else %}
+            <div>
+                <div class="sf-nav-label">Discover</div>
+                <ul class="sf-nav-list">
+                    <li>
+                        <a href="{% url 'events:explore' %}"
+                           class="sf-nav-link {% if request.resolver_match.url_name == 'explore' %}is-active{% endif %}">
+                            <i data-lucide="compass" style="width: 18px; height: 18px;"></i>
+                            <span>Explore Events</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <div>
+                <div class="sf-nav-label">Get Started</div>
+                <ul class="sf-nav-list">
+                    <li>
+                        <a href="{% url 'accounts:login' %}" class="sf-nav-link">
+                            <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
+                            <span>Sign In</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'accounts:register' %}" class="sf-nav-link">
+                            <i data-lucide="user-plus" style="width: 18px; height: 18px;"></i>
+                            <span>Create Account</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="sf-sidebar-footer">
+        {% if user.is_authenticated %}
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="min-w-0">
+                    <div class="small fw-semibold text-truncate">{{ user.full_name }}</div>
+                    <span class="sf-role-pill mt-1">
+                        <i data-lucide="{% if user.is_organiser %}briefcase{% else %}user{% endif %}" style="width: 12px; height: 12px;"></i>
+                        {{ user.get_role_display }}
+                    </span>
+                </div>
+            </div>
+        {% else %}
+            <div class="small text-muted-sf">
+                Discover events. Reserve your place. Experience more.
+            </div>
+        {% endif %}
+    </div>
+</aside>

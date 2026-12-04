@@ -1,0 +1,102 @@
+/* ==========================================================================
+   SeatFlow — Customer & Organiser Dashboards
+   ========================================================================== */
+
+.sf-section-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    margin: 0;
+}
+
+.sf-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.sf-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+}
+
+.sf-mini-event-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--transition-fast);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.sf-mini-event-row.is-no-thumb {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.sf-mini-event-body {
+    min-width: 0;
+    overflow: hidden;
+}
+
+.sf-mini-event-meta {
+    text-align: right;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.sf-mini-event-row:last-child {
+    border-bottom: none;
+}
+
+.sf-mini-event-row:hover {
+    background-color: var(--surface-hover);
+}
+
+.sf-mini-thumb {
+    width: 56px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    border: 1px solid var(--border);
+    display: block;
+}
+
+@media (max-width: 575.98px) {
+    .sf-mini-event-row {
+        grid-template-columns: 52px minmax(0, 1fr);
+    }
+
+    .sf-mini-event-row.is-no-thumb {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sf-mini-event-meta {
+        grid-column: 1 / -1;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+    }
+}
+
+.sf-hold-banner {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--warning);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+}

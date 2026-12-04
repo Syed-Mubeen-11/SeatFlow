@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sign In{% endblock %} — SeatFlow</title>
+    <script>
+        (function () {
+            var saved = localStorage.getItem('seatflow-theme');
+            var theme = (saved === 'light' || saved === 'dark')
+                ? saved
+                : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'css/tokens.css' %}" rel="stylesheet">
+    <link href="{% static 'css/base.css' %}" rel="stylesheet">
+    <link href="{% static 'css/components.css' %}" rel="stylesheet">
+    <link href="{% static 'css/auth.css' %}" rel="stylesheet">
+</head>
+<body>
+    <main class="sf-auth-wrapper">
+        <aside class="sf-auth-visual" aria-label="SeatFlow">
+            <img src="{% static 'images/events/music.jpg' %}" alt="" class="sf-auth-visual-bg" aria-hidden="true">
+            <div class="sf-auth-visual-scrim" aria-hidden="true"></div>
+
+            <a href="{% url 'events:explore' %}" class="sf-auth-visual-brand">
+                <span class="sf-brand-mark">
+                    <i data-lucide="ticket" style="width: 18px; height: 18px;"></i>
+                </span>
+                <span>SeatFlow</span>
+            </a>
+
+            <div class="sf-auth-visual-content">
+                <h1>Discover events. Reserve your place. Experience more.</h1>
+                <p>
+                    Real-time seat availability, timed holds, and straightforward event operations for attendees and hosts.
+                </p>
+            </div>
+
+            <div class="small" style="color: rgba(255, 245, 247, 0.65); position: relative; z-index: 1;">
+                &copy; {% now "Y" %} SeatFlow
+            </div>
+        </aside>
+
+        <section class="sf-auth-panel">
+            <div class="sf-auth-topbar">
+                <a href="{% url 'events:explore' %}" class="btn-sf-ghost d-lg-none">
+                    <i data-lucide="ticket" style="width: 18px; height: 18px; color: var(--primary);"></i>
+                    <span>SeatFlow</span>
+                </a>
+                <a href="{% url 'events:explore' %}" class="btn-sf-ghost d-none d-lg-inline-flex">
+                    <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+                    <span>Browse Events</span>
+                </a>
+                {% include 'components/_theme_toggle.html' %}
+            </div>
+
+            <div class="sf-auth-card">
+                {% block auth_content %}{% endblock %}
+            </div>
+        </section>
+    </main>
+
+    {% include 'components/_toast_container.html' %}
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/lucide/lucide.min.js' %}"></script>
+    <script src="{% static 'js/theme.js' %}"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

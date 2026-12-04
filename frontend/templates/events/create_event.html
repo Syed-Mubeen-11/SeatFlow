@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Create Event{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Create Event</h1>
+        <p class="sf-page-subtitle">Publish a new event to SeatFlow with verified venue capacity.</p>
+    </div>
+    <a href="{% url 'events:manage_list' %}" class="btn-sf-secondary">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>Back to Manage Events</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Event Details</h2>
+            </div>
+            <div class="sf-card-body">
+                {% if form.non_field_errors %}
+                    <div class="alert border-0 mb-4" role="alert" style="background-color: var(--danger-soft); color: var(--danger); border-radius: var(--radius-md);">
+                        {% for error in form.non_field_errors %}
+                            <div>{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="post" enctype="multipart/form-data" novalidate data-loading-form data-loading-text="Publishing event...">
+                    {% csrf_token %}
+
+                    {% include 'components/_form_field.html' with field=form.title %}
+                    {% include 'components/_form_field.html' with field=form.description %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            {% include 'components/_form_field.html' with field=form.category %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            {% include 'components/_form_field.html' with field=form.total_capacity %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            {% include 'components/_form_field.html' with field=form.date %}
+                        </div>
+                        <div class="col-12 col-md-6">
+                            {% include 'components/_form_field.html' with field=form.start_time %}
+                        </div>
+                    </div>
+
+                    {% include 'components/_form_field.html' with field=form.venue %}
+                    {% include 'components/_form_field.html' with field=form.image %}
+
+                    <div class="d-flex flex-wrap justify-content-end gap-2 pt-3 border-top" style="border-color: var(--border) !important;">
+                        <a href="{% url 'core:dashboard' %}" class="btn-sf-secondary">Cancel</a>
+                        <button type="submit" class="btn-sf-primary">
+                            <i data-lucide="calendar-plus" style="width: 16px; height: 16px;"></i>
+                            <span>Publish Event</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Organiser Checklist</h2>
+            </div>
+            <div class="sf-card-body">
+                <ul class="list-unstyled d-grid gap-3 mb-0 small text-muted-sf">
+                    <li class="d-flex align-items-start gap-2">
+                        <i data-lucide="check-circle-2" style="width: 17px; height: 17px; color: var(--success); flex-shrink: 0; margin-top: 2px;"></i>
+                        <span>Set a positive integer capacity matching your venue's fire-safe seating limit.</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2">
+                        <i data-lucide="check-circle-2" style="width: 17px; height: 17px; color: var(--success); flex-shrink: 0; margin-top: 2px;"></i>
+                        <span>Capacity cannot later be reduced below existing confirmed bookings and active holds.</span>
+                    </li>
+                    <li class="d-flex align-items-start gap-2">
+                        <i data-lucide="check-circle-2" style="width: 17px; height: 17px; color: var(--success); flex-shrink: 0; margin-top: 2px;"></i>
+                        <span>Only you can view private management controls and attendee booking details for your events.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% if status == 'available' %}
+    <span class="sf-badge sf-badge-available">
+        <i data-lucide="check-circle-2" style="width: 13px; height: 13px;"></i>
+        <span>Available</span>
+    </span>
+{% elif status == 'limited' %}
+    <span class="sf-badge sf-badge-limited">
+        <i data-lucide="alert-triangle" style="width: 13px; height: 13px;"></i>
+        <span>Limited Seats</span>
+    </span>
+{% elif status == 'sold_out' %}
+    <span class="sf-badge sf-badge-sold-out">
+        <i data-lucide="x-circle" style="width: 13px; height: 13px;"></i>
+        <span>Sold Out</span>
+    </span>
+{% elif status == 'HELD' or status == 'ACTIVE' %}
+    <span class="sf-badge sf-badge-held">
+        <i data-lucide="clock" style="width: 13px; height: 13px;"></i>
+        <span>Temporarily Held</span>
+    </span>
+{% elif status == 'CONFIRMED' %}
+    <span class="sf-badge sf-badge-confirmed">
+        <i data-lucide="check-circle-2" style="width: 13px; height: 13px;"></i>
+        <span>Confirmed</span>
+    </span>
+{% elif status == 'EXPIRED' %}
+    <span class="sf-badge sf-badge-expired">
+        <i data-lucide="timer-off" style="width: 13px; height: 13px;"></i>
+        <span>Expired</span>
+    </span>
+{% elif status == 'CANCELLED' %}
+    <span class="sf-badge sf-badge-cancelled">
+        <i data-lucide="ban" style="width: 13px; height: 13px;"></i>
+        <span>Cancelled</span>
+    </span>
+{% else %}
+    <span class="sf-badge sf-badge-category">
+        <span>{{ status }}</span>
+    </span>
+{% endif %}

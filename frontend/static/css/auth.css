@@ -1,0 +1,140 @@
+/* ==========================================================================
+   SeatFlow — Split-Screen Authentication Layout (Login & Register)
+   ========================================================================== */
+
+.sf-auth-wrapper {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background-color: var(--background);
+}
+
+.sf-auth-visual {
+    position: relative;
+    background-color: #251923;
+    color: #FFF5F7;
+    padding: var(--space-10);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+}
+
+.sf-auth-visual-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+}
+
+.sf-auth-visual-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(37, 25, 35, 0.55) 0%, rgba(37, 25, 35, 0.88) 100%);
+}
+
+.sf-auth-visual-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: #FFF5F7;
+    font-weight: 700;
+    font-size: var(--text-lg);
+    letter-spacing: -0.02em;
+    position: relative;
+    z-index: 1;
+}
+
+.sf-auth-visual-content {
+    max-width: 440px;
+    position: relative;
+    z-index: 1;
+}
+
+.sf-auth-visual-content h1 {
+    color: #FFF5F7;
+    font-size: 2.15rem;
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--space-3);
+}
+
+.sf-auth-visual-content p {
+    color: rgba(255, 245, 247, 0.78);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.sf-auth-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: var(--space-8) var(--space-10);
+    position: relative;
+    background-color: var(--surface);
+}
+
+.sf-auth-topbar {
+    position: absolute;
+    top: var(--space-5);
+    right: var(--space-6);
+    left: var(--space-6);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.sf-auth-card {
+    width: 100%;
+    max-width: 400px;
+    margin: var(--space-8) auto 0;
+}
+
+.sf-password-wrap {
+    position: relative;
+}
+
+.sf-password-wrap .sf-input {
+    padding-right: 2.75rem;
+}
+
+.sf-password-toggle {
+    position: absolute;
+    right: 0.45rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.sf-password-toggle:hover {
+    color: var(--primary);
+    background-color: var(--surface-hover);
+}
+
+@media (max-width: 991.98px) {
+    .sf-auth-wrapper {
+        grid-template-columns: 1fr;
+    }
+
+    .sf-auth-visual {
+        display: none;
+    }
+
+    .sf-auth-panel {
+        padding: var(--space-8) var(--space-5);
+        background-color: var(--background);
+    }
+}

@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Manage Events{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Manage Events</h1>
+        <p class="sf-page-subtitle">View and manage events owned by your organiser account.</p>
+    </div>
+    <a href="{% url 'events:create' %}" class="btn-sf-primary">
+        <i data-lucide="plus-circle" style="width: 16px; height: 16px;"></i>
+        <span>Create Event</span>
+    </a>
+</div>
+
+{% url 'events:manage_list' as manage_url %}
+{% include 'components/_search_filter.html' with action_url=manage_url show_date_filter=False search_placeholder="Search your events by title or venue..." %}
+
+{% if events %}
+    <div class="sf-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Event</th>
+                        <th>Category</th>
+                        <th>Date &amp; Time</th>
+                        <th>Status</th>
+                        <th>Seat Allocation</th>
+                        <th class="pe-4 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if event.image %}
+                                        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="rounded-2 object-fit-cover" style="width: 56px; height: 42px;">
+                                    {% else %}
+                                        <img src="{% static event.cover_static_path %}" alt="{{ event.title }}" class="rounded-2 object-fit-cover" style="width: 56px; height: 42px;">
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-semibold">{{ event.title }}</div>
+                                        <div class="small text-muted-sf">{{ event.venue }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="sf-badge sf-badge-category">{{ event.get_category_display }}</span>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">{{ event.date|date:"M j, Y" }}</div>
+                                <div class="small text-muted-sf">{{ event.start_time|time:"g:i A" }}</div>
+                            </td>
+                            <td>
+                                {% include 'components/_status_badge.html' with status=event.availability_state %}
+                            </td>
+                            <td style="min-width: 170px;">
+                                <div class="small fw-semibold mb-1">
+                                    {{ event.available_seats }} free / {{ event.total_capacity }} total
+                                </div>
+                                <div class="sf-progress">
+                                    <div class="sf-progress-bar {% if event.availability_state == 'limited' %}is-limited{% elif event.availability_state == 'sold_out' %}is-sold-out{% endif %}"
+                                         style="width: {{ event.occupancy_percent }}%;"></div>
+                                </div>
+                            </td>
+                            <td class="pe-4 text-end">
+                                <div class="d-inline-flex gap-2">
+                                    <a href="{% url 'events:detail' event.slug %}" class="btn-sf-ghost py-1 px-2" title="Preview public page" aria-label="Preview {{ event.title }}">
+                                        <i data-lucide="external-link" style="width: 15px; height: 15px;"></i>
+                                    </a>
+                                    <a href="{% url 'events:manage_detail' event.slug %}" class="btn-sf-secondary py-1 px-3" style="min-height: 34px;">
+                                        Manage
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    {% url 'events:create' as create_url %}
+    {% include 'components/_empty_state.html' with icon="calendar-cog" title="No events to manage yet" message="Create your first event to start tracking venue capacity and customer reservations." action_url=create_url action_label="Create Event" action_icon="plus" %}
+{% endif %}
+{% endblock %}

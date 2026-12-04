@@ -1,0 +1,13 @@
+<div class="sf-empty-state">
+    <div class="sf-empty-icon" aria-hidden="true">
+        <i data-lucide="{{ icon|default:'inbox' }}" style="width: 28px; height: 28px;"></i>
+    </div>
+    <h3 class="h5 fw-bold mb-2">{{ title }}</h3>
+    <p class="text-muted-sf mb-4">{{ message }}</p>
+    {% if action_url and action_label %}
+        <a href="{{ action_url }}" class="btn-sf-primary">
+            {% if action_icon %}<i data-lucide="{{ action_icon }}" style="width: 16px; height: 16px;"></i>{% endif %}
+            <span>{{ action_label }}</span>
+        </a>
+    {% endif %}
+</div>

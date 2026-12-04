@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Account Settings{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Settings</h1>
+        <p class="sf-page-subtitle">Manage your SeatFlow profile details and workspace preferences.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Profile Information</h2>
+                <span class="sf-role-pill">
+                    <i data-lucide="{% if user.is_organiser %}briefcase{% else %}user{% endif %}" style="width: 13px; height: 13px;"></i>
+                    {{ user.get_role_display }}
+                </span>
+            </div>
+            <div class="sf-card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="sfEmailReadonly" class="sf-form-label">Email Address</label>
+                        <input id="sfEmailReadonly" type="email" class="form-control sf-input" value="{{ user.email }}" disabled readonly>
+                        <div class="sf-field-help">Your login email is used as your unique SeatFlow identifier.</div>
+                    </div>
+
+                    {% include 'components/_form_field.html' with field=form.full_name %}
+                    {% include 'components/_form_field.html' with field=form.organization_name %}
+                    {% include 'components/_form_field.html' with field=form.phone %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <a href="{% url 'core:dashboard' %}" class="btn-sf-secondary">Cancel</a>
+                        <button type="submit" class="btn-sf-primary">
+                            <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                            <span>Save Changes</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Account Security</h2>
+            </div>
+            <div class="sf-card-body">
+                <p class="small text-muted-sf mb-3">
+                    Role permissions are enforced server-side. Account roles cannot be elevated from client settings.
+                </p>
+                <div class="small text-muted-sf">
+                    Member since: <strong style="color: var(--text);">{{ user.date_joined|date:"M j, Y" }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

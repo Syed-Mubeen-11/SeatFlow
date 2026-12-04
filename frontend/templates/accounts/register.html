@@ -1,0 +1,89 @@
+{% extends 'base_auth.html' %}
+{% block title %}Create Account{% endblock %}
+
+{% block auth_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Create your account</h1>
+    <p class="text-muted-sf small mb-0">Join as a customer to book seats, or as an organiser to host events.</p>
+</div>
+
+{% if form.non_field_errors %}
+    <div class="alert border-0 mb-4" role="alert" style="background-color: var(--danger-soft); color: var(--danger); border-radius: var(--radius-md);">
+        {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<form method="post" novalidate data-loading-form data-loading-text="Creating account...">
+    {% csrf_token %}
+
+    {% include 'components/_form_field.html' with field=form.full_name %}
+    {% include 'components/_form_field.html' with field=form.email %}
+    {% include 'components/_form_field.html' with field=form.role %}
+
+    <div id="sfOrgNameGroup" class="d-none">
+        {% include 'components/_form_field.html' with field=form.organization_name %}
+    </div>
+
+    <div class="mb-3">
+        <label for="{{ form.password1.id_for_label }}" class="sf-form-label">
+            {{ form.password1.label }} <span style="color: var(--primary);" aria-hidden="true">*</span>
+        </label>
+        <div class="sf-password-wrap">
+            {{ form.password1 }}
+            <button type="button"
+                    class="sf-password-toggle"
+                    data-password-toggle="{{ form.password1.id_for_label }}"
+                    aria-label="Show password"
+                    aria-pressed="false">
+                <span data-eye-show><i data-lucide="eye" style="width: 17px; height: 17px;"></i></span>
+                <span data-eye-hide class="d-none"><i data-lucide="eye-off" style="width: 17px; height: 17px;"></i></span>
+            </button>
+        </div>
+        {% if form.password1.errors %}
+            {% for error in form.password1.errors %}
+                <div class="sf-field-error" role="alert">
+                    <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i>
+                    <span>{{ error }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="mb-4">
+        <label for="{{ form.password2.id_for_label }}" class="sf-form-label">
+            {{ form.password2.label }} <span style="color: var(--primary);" aria-hidden="true">*</span>
+        </label>
+        <div class="sf-password-wrap">
+            {{ form.password2 }}
+            <button type="button"
+                    class="sf-password-toggle"
+                    data-password-toggle="{{ form.password2.id_for_label }}"
+                    aria-label="Show confirm password"
+                    aria-pressed="false">
+                <span data-eye-show><i data-lucide="eye" style="width: 17px; height: 17px;"></i></span>
+                <span data-eye-hide class="d-none"><i data-lucide="eye-off" style="width: 17px; height: 17px;"></i></span>
+            </button>
+        </div>
+        {% if form.password2.errors %}
+            {% for error in form.password2.errors %}
+                <div class="sf-field-error" role="alert">
+                    <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i>
+                    <span>{{ error }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <button type="submit" class="btn-sf-primary w-100 py-2">
+        <span>Create SeatFlow Account</span>
+        <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+    </button>
+</form>
+
+<p class="text-center text-muted-sf small mt-4 mb-0">
+    Already have an account?
+    <a href="{% url 'accounts:login' %}" class="fw-semibold">Sign in instead</a>
+</p>
+{% endblock %}

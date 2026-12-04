@@ -1,0 +1,45 @@
+{% load static %}
+<article class="sf-event-card">
+    <a href="{% url 'events:detail' event.slug %}" class="sf-event-media d-block" tabindex="-1" aria-hidden="true">
+        {% if event.image %}
+            <img src="{{ event.image.url }}" alt="{{ event.title }}" loading="lazy">
+        {% else %}
+            <img src="{% static event.cover_static_path %}" alt="{{ event.title }}" loading="lazy">
+        {% endif %}
+    </a>
+
+    <div class="sf-event-body">
+        <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+            <span class="sf-event-category-label">{{ event.get_category_display }}</span>
+            {% include 'components/_status_badge.html' with status=event.availability_state %}
+        </div>
+
+        <h3 class="sf-event-title">
+            <a href="{% url 'events:detail' event.slug %}" style="color: var(--text);">{{ event.title }}</a>
+        </h3>
+        <p class="sf-event-desc">{{ event.description|truncatewords:18 }}</p>
+
+        <div class="sf-event-meta">
+            <div class="sf-event-meta-row">
+                <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+                <span>{{ event.date|date:"D, M j, Y" }} &middot; {{ event.start_time|time:"g:i A" }}</span>
+            </div>
+            <div class="sf-event-meta-row">
+                <i data-lucide="map-pin" style="width: 15px; height: 15px;"></i>
+                <span class="text-truncate">{{ event.venue }}</span>
+            </div>
+        </div>
+
+        <div class="sf-event-footer">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+                <div class="small text-muted-sf" style="font-variant-numeric: tabular-nums;">
+                    <strong style="color: var(--text);">{{ event.available_seats }}</strong> / {{ event.total_capacity }} seats left
+                </div>
+                <a href="{% url 'events:detail' event.slug %}" class="btn-sf-secondary py-1 px-3" style="min-height: 34px;">
+                    <span>View details</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</article>

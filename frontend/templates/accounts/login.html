@@ -1,0 +1,63 @@
+{% extends 'base_auth.html' %}
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Sign in to SeatFlow</h1>
+    <p class="text-muted-sf small mb-0">Enter your email and password to continue.</p>
+</div>
+
+{% if form.non_field_errors %}
+    <div class="alert border-0 mb-4" role="alert" style="background-color: var(--danger-soft); color: var(--danger); border-radius: var(--radius-md);">
+        <div class="d-flex align-items-start gap-2">
+            <i data-lucide="alert-circle" style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;"></i>
+            <div>
+                {% for error in form.non_field_errors %}
+                    <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<form method="post" novalidate data-loading-form data-loading-text="Signing in...">
+    {% csrf_token %}
+
+    {% include 'components/_form_field.html' with field=form.username %}
+
+    <div class="mb-4">
+        <label for="{{ form.password.id_for_label }}" class="sf-form-label">
+            {{ form.password.label }} <span style="color: var(--primary);" aria-hidden="true">*</span>
+        </label>
+        <div class="sf-password-wrap">
+            {{ form.password }}
+            <button type="button"
+                    class="sf-password-toggle"
+                    data-password-toggle="{{ form.password.id_for_label }}"
+                    aria-label="Show password"
+                    aria-pressed="false">
+                <span data-eye-show><i data-lucide="eye" style="width: 17px; height: 17px;"></i></span>
+                <span data-eye-hide class="d-none"><i data-lucide="eye-off" style="width: 17px; height: 17px;"></i></span>
+            </button>
+        </div>
+        {% if form.password.errors %}
+            {% for error in form.password.errors %}
+                <div class="sf-field-error" role="alert">
+                    <i data-lucide="alert-circle" style="width: 14px; height: 14px;"></i>
+                    <span>{{ error }}</span>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <button type="submit" class="btn-sf-primary w-100 py-2">
+        <span>Sign In</span>
+        <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+    </button>
+</form>
+
+<p class="text-center text-muted-sf small mt-4 mb-0">
+    New to SeatFlow?
+    <a href="{% url 'accounts:register' %}" class="fw-semibold">Create an account</a>
+</p>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}404 — Page Not Found{% endblock %}
+
+{% block content %}
+<div class="sf-empty-state my-5">
+    <div class="sf-empty-icon">
+        <i data-lucide="map-pin-off" style="width: 30px; height: 30px;"></i>
+    </div>
+    <span class="sf-badge sf-badge-category mb-3">HTTP 404 &middot; Not Found</span>
+    <h1 class="h3 fw-bold mb-2">We couldn't find that SeatFlow page</h1>
+    <p class="text-muted-sf mb-4">
+        The event or page you requested may have moved, expired, or the link may be incorrect.
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{% url 'events:explore' %}" class="btn-sf-primary">
+            <i data-lucide="compass" style="width: 16px; height: 16px;"></i>
+            <span>Explore Events</span>
+        </a>
+        <a href="{% url 'core:home' %}" class="btn-sf-secondary">Go to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

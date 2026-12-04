@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Bookings{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/bookings.css' %}" rel="stylesheet">
+<link href="{% static 'css/events.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">My Bookings</h1>
+        <p class="sf-page-subtitle">Track active holds, confirmed passes, expired holds, and cancelled reservations.</p>
+    </div>
+    <a href="{% url 'events:explore' %}" class="btn-sf-primary">
+        <i data-lucide="compass" style="width: 16px; height: 16px;"></i>
+        <span>Explore Events</span>
+    </a>
+</div>
+
+<nav class="sf-tab-pills" aria-label="Booking status filters">
+    <a href="{% url 'bookings:my_bookings' %}" class="sf-tab-pill {% if status_filter == 'ALL' %}is-active{% endif %}">
+        <span>All Reservations</span>
+        <span class="sf-tab-count">{{ total_bookings_count }}</span>
+    </a>
+    <a href="{% url 'bookings:my_bookings' %}?status=HELD" class="sf-tab-pill {% if status_filter == 'HELD' %}is-active{% endif %}">
+        <span>Active Holds</span>
+        <span class="sf-tab-count">{{ active_holds|length }}</span>
+    </a>
+    <a href="{% url 'bookings:my_bookings' %}?status=CONFIRMED" class="sf-tab-pill {% if status_filter == 'CONFIRMED' %}is-active{% endif %}">
+        <span>Confirmed</span>
+        <span class="sf-tab-count">{{ confirmed_bookings|length }}</span>
+    </a>
+    <a href="{% url 'bookings:my_bookings' %}?status=EXPIRED" class="sf-tab-pill {% if status_filter == 'EXPIRED' %}is-active{% endif %}">
+        <span>Expired</span>
+        <span class="sf-tab-count">{{ expired_holds|length }}</span>
+    </a>
+    <a href="{% url 'bookings:my_bookings' %}?status=CANCELLED" class="sf-tab-pill {% if status_filter == 'CANCELLED' %}is-active{% endif %}">
+        <span>Cancelled</span>
+        <span class="sf-tab-count">{{ cancelled_bookings|length }}</span>
+    </a>
+</nav>
+
+{% if bookings %}
+    <div class="row g-4">
+        {% for booking in bookings %}
+            <div class="col-12 col-md-6 col-xl-4">
+                {% include 'components/_booking_card.html' with booking=booking %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    {% url 'events:explore' as explore_url %}
+    {% include 'components/_empty_state.html' with icon="ticket" title="No reservations in this view" message="Once you place a seat hold or confirm an event booking, your reservation cards will appear here." action_url=explore_url action_label="Discover Events" action_icon="compass" %}
+{% endif %}
+{% endblock %}

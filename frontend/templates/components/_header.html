@@ -1,0 +1,81 @@
+<header class="sf-topbar">
+    <div class="sf-topbar-left">
+        <button id="sfMobileMenuBtn"
+                type="button"
+                class="btn-sf-icon d-lg-none"
+                aria-label="Open navigation menu"
+                aria-controls="sfSidebar"
+                aria-expanded="false">
+            <i data-lucide="menu" style="width: 20px; height: 20px;"></i>
+        </button>
+
+        <div class="sf-topbar-tagline d-none d-sm-flex align-items-center gap-2">
+            {% if user.is_authenticated %}
+                <span class="fw-semibold" style="color: var(--text);">
+                    {% if user.is_organiser %}Organiser Workspace{% else %}Customer Workspace{% endif %}
+                </span>
+                <span aria-hidden="true">&middot;</span>
+                <span>{{ user.organization_name|default:user.full_name }}</span>
+            {% else %}
+                <span>Discover events. Reserve your place. Experience more.</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="sf-topbar-actions">
+        {% include 'components/_theme_toggle.html' %}
+
+        {% if user.is_authenticated %}
+            {% if user.is_organiser %}
+                <a href="{% url 'events:create' %}" class="btn-sf-primary d-none d-md-inline-flex">
+                    <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+                    <span>Create Event</span>
+                </a>
+            {% endif %}
+
+            <div class="dropdown">
+                <button class="sf-user-btn dropdown-toggle"
+                        type="button"
+                        id="sfUserMenuButton"
+                        data-bs-toggle="dropdown"
+                        aria-expanded="false"
+                        aria-label="User profile menu">
+                    <span class="sf-avatar">{{ user.initials }}</span>
+                    <span class="d-none d-md-inline">{{ user.full_name }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="sfUserMenuButton">
+                    <li class="px-3 py-2">
+                        <div class="fw-semibold small">{{ user.full_name }}</div>
+                        <div class="text-muted-sf" style="font-size: 0.75rem;">{{ user.email }}</div>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'core:dashboard' %}">
+                            <i data-lucide="layout-dashboard" style="width: 15px; height: 15px;"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'accounts:settings' %}">
+                            <i data-lucide="settings" style="width: 15px; height: 15px;"></i>
+                            Settings
+                        </a>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+                            {% csrf_token %}
+                            <button type="submit" class="dropdown-item" style="color: var(--danger);">
+                                <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                                Logout
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        {% else %}
+            <a href="{% url 'accounts:login' %}" class="btn-sf-secondary">Sign In</a>
+            <a href="{% url 'accounts:register' %}" class="btn-sf-primary d-none d-sm-inline-flex">Get Started</a>
+        {% endif %}
+    </div>
+</header>

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Booking Overview{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/bookings.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Booking Overview</h1>
+        <p class="sf-page-subtitle">Attendee holds and confirmed reservations across your events.</p>
+    </div>
+    <a href="{% url 'events:manage_list' %}" class="btn-sf-secondary">
+        <i data-lucide="calendar-cog" style="width: 16px; height: 16px;"></i>
+        <span>Manage Events</span>
+    </a>
+</div>
+
+<form method="get" action="{% url 'bookings:organiser_overview' %}" class="sf-filter-bar">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-6">
+            <label for="sfBookingSearch" class="sf-form-label">Search Reservations</label>
+            <div class="sf-search-wrap">
+                <i data-lucide="search" class="sf-search-icon" style="width: 17px; height: 17px;"></i>
+                <input id="sfBookingSearch"
+                       type="search"
+                       name="q"
+                       value="{{ search_query }}"
+                       class="form-control sf-input"
+                       placeholder="Reference, event name, or customer email...">
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="sfBookingStatus" class="sf-form-label">Status</label>
+            <select id="sfBookingStatus" name="status" class="form-select sf-input">
+                <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All Reservations</option>
+                <option value="HELD" {% if status_filter == 'HELD' %}selected{% endif %}>Active Seat Holds</option>
+                <option value="CONFIRMED" {% if status_filter == 'CONFIRMED' %}selected{% endif %}>Confirmed Bookings</option>
+                <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>Cancelled Bookings</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-sf-primary flex-grow-1">Filter</button>
+            {% if search_query or status_filter != 'ALL' %}
+                <a href="{% url 'bookings:organiser_overview' %}" class="btn-sf-secondary" aria-label="Reset booking filters">
+                    <i data-lucide="rotate-ccw" style="width: 15px; height: 15px;"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</form>
+
+{% if active_holds %}
+    <div class="sf-card overflow-hidden mb-4">
+        <div class="sf-card-header">
+            <h2 class="h5 fw-bold m-0">Active Seat Holds</h2>
+            <span class="small text-muted-sf">{{ active_holds|length }} active</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Hold Ref</th>
+                        <th>Event</th>
+                        <th>Customer</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end">Expires In</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hold in active_holds %}
+                        <tr>
+                            <td class="ps-4"><span class="sf-booking-ref">{{ hold.reference }}</span></td>
+                            <td>
+                                <div class="fw-semibold">{{ hold.event.title }}</div>
+                                <div class="small text-muted-sf">{{ hold.event.date|date:"M j, Y" }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small">{{ hold.customer.full_name }}</div>
+                                <div class="text-muted-sf" style="font-size: 0.75rem;">{{ hold.customer.email }}</div>
+                            </td>
+                            <td class="fw-semibold">{{ hold.seats_count }}</td>
+                            <td>{% include 'components/_status_badge.html' with status=hold.display_status %}</td>
+                            <td class="pe-4 text-end">
+                                <span class="sf-countdown-timer" style="font-size: 0.9rem;" data-expires-at="{{ hold.expires_at|date:'c' }}">--:--</span>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endif %}
+
+{% if bookings %}
+    <div class="sf-card overflow-hidden">
+        <div class="sf-card-header">
+            <h2 class="h5 fw-bold m-0">Bookings</h2>
+            <span class="small text-muted-sf">{{ bookings.count }} record{{ bookings.count|pluralize }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Reference</th>
+                        <th>Event</th>
+                        <th>Customer</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th class="pe-4 text-end">Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                        <tr>
+                            <td class="ps-4"><span class="sf-booking-ref">{{ booking.reference }}</span></td>
+                            <td>
+                                <div class="fw-semibold">{{ booking.event.title }}</div>
+                                <div class="small text-muted-sf">{{ booking.event.date|date:"M j, Y" }}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold small">{{ booking.customer.full_name }}</div>
+                                <div class="text-muted-sf" style="font-size: 0.75rem;">{{ booking.customer.email }}</div>
+                            </td>
+                            <td class="fw-semibold">{{ booking.seats_count }}</td>
+                            <td>{% include 'components/_status_badge.html' with status=booking.display_status %}</td>
+                            <td class="pe-4 text-end">
+                                <a href="{% url 'bookings:detail' booking.reference %}" class="btn-sf-secondary py-1 px-3" style="min-height: 34px;">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% elif not active_holds %}
+    {% url 'events:create' as create_url %}
+    {% include 'components/_empty_state.html' with icon="ticket-check" title="No reservations found" message="Reservations placed on events you organise will appear here." action_url=create_url action_label="Create New Event" action_icon="plus" %}
+{% endif %}
+{% endblock %}

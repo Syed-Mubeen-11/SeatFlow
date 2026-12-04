@@ -1,0 +1,51 @@
+<form method="get" action="{{ action_url }}" class="sf-filter-bar">
+    <div class="row g-3 align-items-end">
+        <div class="col-12 col-lg-5">
+            <label for="sfSearchInput" class="sf-form-label">Search Events</label>
+            <div class="sf-search-wrap">
+                <i data-lucide="search" class="sf-search-icon" style="width: 17px; height: 17px;"></i>
+                <input id="sfSearchInput"
+                       type="search"
+                       name="q"
+                       value="{{ search_query|default:'' }}"
+                       class="form-control sf-input"
+                       placeholder="{{ search_placeholder|default:'Search by title, venue, or keyword...' }}">
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-3">
+            <label for="sfCategoryFilter" class="sf-form-label">Category</label>
+            <select id="sfCategoryFilter" name="category" class="form-select sf-input">
+                <option value="">All Categories</option>
+                {% for code, label in categories %}
+                    <option value="{{ code }}" {% if selected_category == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if show_date_filter %}
+            <div class="col-12 col-sm-6 col-lg-2">
+                <label for="sfDateFilter" class="sf-form-label">Date</label>
+                <select id="sfDateFilter" name="date_filter" class="form-select sf-input">
+                    <option value="">Any Date</option>
+                    <option value="upcoming" {% if selected_date_filter == 'upcoming' %}selected{% endif %}>Upcoming</option>
+                    <option value="today" {% if selected_date_filter == 'today' %}selected{% endif %}>Today</option>
+                    <option value="week" {% if selected_date_filter == 'week' %}selected{% endif %}>Next 7 Days</option>
+                    <option value="month" {% if selected_date_filter == 'month' %}selected{% endif %}>Next 30 Days</option>
+                </select>
+            </div>
+        {% endif %}
+
+        <div class="col-12 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn-sf-primary flex-grow-1">
+                <i data-lucide="sliders-horizontal" style="width: 15px; height: 15px;"></i>
+                <span>Apply</span>
+            </button>
+            {% if search_query or selected_category or selected_date_filter %}
+                <a href="{{ action_url }}" class="btn-sf-secondary" aria-label="Reset filters" title="Reset filters">
+                    <i data-lucide="rotate-ccw" style="width: 15px; height: 15px;"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</form>

@@ -1,0 +1,83 @@
+<article class="sf-booking-card">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="sf-booking-ref">{{ booking.reference }}</span>
+        {% include 'components/_status_badge.html' with status=booking.display_status %}
+    </div>
+
+    <div>
+        <div class="small text-muted-sf mb-1">{{ booking.event.get_category_display }}</div>
+        <h3 class="h5 fw-bold mb-2">
+            <a href="{% url 'events:detail' booking.event.slug %}" style="color: var(--text);">
+                {{ booking.event.title }}
+            </a>
+        </h3>
+        <div class="sf-event-meta mb-0">
+            <div class="sf-event-meta-row">
+                <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+                <span>{{ booking.event.date|date:"D, M j, Y" }} &middot; {{ booking.event.start_time|time:"g:i A" }}</span>
+            </div>
+            <div class="sf-event-meta-row">
+                <i data-lucide="map-pin" style="width: 15px; height: 15px;"></i>
+                <span>{{ booking.event.venue }}</span>
+            </div>
+            <div class="sf-event-meta-row">
+                <i data-lucide="armchair" style="width: 15px; height: 15px;"></i>
+                <span><strong>{{ booking.seats_count }}</strong> seat{{ booking.seats_count|pluralize }}</span>
+            </div>
+        </div>
+    </div>
+
+    {% if booking.display_status == 'ACTIVE' and booking.expires_at %}
+        <div class="sf-countdown-box" data-hold-box>
+            <span class="small fw-semibold">Hold expires in</span>
+            <span class="sf-countdown-timer" data-expires-at="{{ booking.expires_at|date:'c' }}">--:--</span>
+        </div>
+    {% endif %}
+
+    <div class="mt-auto pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2" style="border-color: var(--border) !important;">
+        {% if booking.record_kind == 'hold' %}
+            {% if booking.display_status == 'ACTIVE' %}
+                <form method="post" action="{% url 'bookings:confirm_hold' booking.reference %}" class="m-0" data-loading-form data-loading-text="Confirming...">
+                    {% csrf_token %}
+                    <input type="hidden" name="idempotency_key" value="{{ booking.idempotency_key }}" data-idempotency-input>
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn-sf-primary py-2 px-3" style="min-height: 36px;" data-hold-action>
+                        <i data-lucide="check-circle-2" style="width: 14px; height: 14px;"></i>
+                        <span>Confirm</span>
+                    </button>
+                </form>
+                <form method="post" action="{% url 'bookings:cancel_hold' booking.reference %}" class="m-0" data-loading-form data-loading-text="Cancelling...">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn-sf-danger-outline py-2 px-3" style="min-height: 36px;" data-hold-action>
+                        <span>Cancel Hold</span>
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'events:detail' booking.event.slug %}" class="btn-sf-secondary py-2 px-3" style="min-height: 36px;">
+                    <span>View Event</span>
+                    <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'bookings:detail' booking.reference %}" class="btn-sf-secondary py-2 px-3" style="min-height: 36px;">
+                <span>Booking Details</span>
+                <i data-lucide="arrow-right" style="width: 14px; height: 14px;"></i>
+            </a>
+            {% if booking.is_cancellable %}
+                <form method="post"
+                      action="{% url 'bookings:cancel_booking' booking.reference %}"
+                      class="m-0"
+                      data-loading-form
+                      data-loading-text="Cancelling..."
+                      data-confirm-message="Cancel booking {{ booking.reference }} ({{ booking.seats_count }} seat{{ booking.seats_count|pluralize }}) and release seats back to {{ booking.event.title }}?">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn-sf-danger-outline py-2 px-3" style="min-height: 36px;">
+                        <span>Cancel</span>
+                    </button>
+                </form>
+            {% endif %}
+        {% endif %}
+    </div>
+</article>

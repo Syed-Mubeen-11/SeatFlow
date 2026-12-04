@@ -1,0 +1,77 @@
+/* ==========================================================================
+   SeatFlow — My Bookings, Active Holds & Booking Details
+   ========================================================================== */
+
+.sf-booking-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: var(--space-5);
+    box-shadow: var(--shadow-xs);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    height: 100%;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.sf-booking-card:hover {
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+}
+
+.sf-booking-ref {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    background-color: var(--surface-subtle);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.55rem;
+    border-radius: var(--radius-sm);
+}
+
+.sf-tab-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+}
+
+.sf-tab-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0.5rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    transition: all var(--transition-fast);
+}
+
+.sf-tab-pill:hover {
+    border-color: var(--primary);
+    color: var(--text);
+}
+
+.sf-tab-pill.is-active {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-contrast);
+}
+
+.sf-tab-count {
+    font-size: var(--text-xs);
+    padding: 0.1rem 0.45rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(121, 107, 114, 0.15);
+}
+
+.sf-tab-pill.is-active .sf-tab-count {
+    background-color: rgba(255, 255, 255, 0.24);
+    color: var(--primary-contrast);
+}

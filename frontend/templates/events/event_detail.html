@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/events.css' %}" rel="stylesheet">
+<link href="{% static 'css/bookings.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'events:explore' %}" class="btn-sf-ghost ps-0">
+        <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+        <span>Back to Explore Events</span>
+    </a>
+</div>
+
+<div class="sf-event-hero">
+    {% if event.image %}
+        <img src="{{ event.image.url }}" alt="{{ event.title }}" class="sf-event-hero-img">
+    {% else %}
+        <img src="{% static event.cover_static_path %}" alt="{{ event.title }}" class="sf-event-hero-img">
+    {% endif %}
+</div>
+
+<div class="row g-4 align-items-start">
+    <!-- Left Column: Event Details & Capacity Breakdown -->
+    <div class="col-12 col-lg-7 col-xl-8">
+        <div class="sf-card mb-4">
+            <div class="sf-card-body">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                    <span class="sf-badge sf-badge-category">{{ event.get_category_display }}</span>
+                    {% include 'components/_status_badge.html' with status=event.availability_state %}
+                </div>
+
+                <h1 class="h2 fw-bold mb-3">{{ event.title }}</h1>
+
+                <div class="row g-3 mb-4 pb-4 border-bottom" style="border-color: var(--border) !important;">
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="sf-stat-icon tone-primary" style="width: 40px; height: 40px;">
+                                <i data-lucide="calendar" style="width: 18px; height: 18px;"></i>
+                            </span>
+                            <div>
+                                <div class="small text-muted-sf">Date &amp; Time</div>
+                                <div class="fw-semibold">{{ event.date|date:"l, M j, Y" }}</div>
+                                <div class="small text-muted-sf">{{ event.start_time|time:"g:i A" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="sf-stat-icon tone-accent" style="width: 40px; height: 40px;">
+                                <i data-lucide="map-pin" style="width: 18px; height: 18px;"></i>
+                            </span>
+                            <div>
+                                <div class="small text-muted-sf">Venue</div>
+                                <div class="fw-semibold">{{ event.venue }}</div>
+                                <div class="small text-muted-sf">Door access opens 30 mins prior</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2 class="h5 fw-bold mb-2">About This Event</h2>
+                <p class="text-muted-sf mb-4" style="white-space: pre-line;">{{ event.description }}</p>
+
+                <div class="p-3 rounded-3 d-flex align-items-center justify-content-between flex-wrap gap-3"
+                     style="background-color: var(--surface-subtle); border: 1px solid var(--border);">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="sf-avatar" style="width: 42px; height: 42px;">{{ event.organiser.initials }}</span>
+                        <div>
+                            <div class="small text-muted-sf">Organised by</div>
+                            <div class="fw-bold">{{ event.organiser.organization_name|default:event.organiser.full_name }}</div>
+                            <div class="small text-muted-sf">{{ event.organiser.full_name }}</div>
+                        </div>
+                    </div>
+                    {% if user.is_authenticated and user.id == event.organiser_id %}
+                        <a href="{% url 'events:manage_detail' event.slug %}" class="btn-sf-secondary py-2 px-3" style="min-height: 36px;">
+                            <i data-lucide="settings-2" style="width: 15px; height: 15px;"></i>
+                            <span>Manage Event</span>
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Live PostgreSQL Seat Inventory Breakdown -->
+        <div class="sf-card mb-4" id="sfAvailabilityCard" data-availability-url="{% url 'events:availability_json' event.slug %}">
+            <div class="sf-card-header">
+                <div>
+                    <h2 class="h5 fw-bold m-0">Seat Availability Breakdown</h2>
+                    <span class="small text-muted-sf"><span data-metric="occupancy">{{ event.occupancy_percent }}</span>% allocated</span>
+                </div>
+                <button type="button" class="btn-sf-secondary py-1 px-3" style="min-height: 34px;" data-refresh-availability>
+                    <i data-lucide="refresh-cw" style="width: 14px; height: 14px;"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+            <div class="sf-card-body">
+                <div class="sf-metric-grid mb-4">
+                    <div class="sf-metric-tile">
+                        <div class="small text-muted-sf">Total Capacity</div>
+                        <div class="h4 fw-bold m-0 mt-1" data-metric="total">{{ event.total_capacity }}</div>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <div class="small text-muted-sf">Available Seats</div>
+                        <div class="h4 fw-bold m-0 mt-1" style="color: var(--success);" data-metric="available">{{ event.available_seats }}</div>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <div class="small text-muted-sf">Active Holds</div>
+                        <div class="h4 fw-bold m-0 mt-1" style="color: var(--warning);" data-metric="held">{{ event.active_held_seats }}</div>
+                    </div>
+                    <div class="sf-metric-tile">
+                        <div class="small text-muted-sf">Confirmed Bookings</div>
+                        <div class="h4 fw-bold m-0 mt-1" style="color: var(--primary);" data-metric="confirmed">{{ event.confirmed_seats }}</div>
+                    </div>
+                </div>
+
+                <div class="sf-progress mb-3">
+                    <div class="sf-progress-bar {% if event.availability_state == 'limited' %}is-limited{% elif event.availability_state == 'sold_out' %}is-sold-out{% endif %}"
+                         data-availability-progress
+                         style="width: {{ event.occupancy_percent }}%;"></div>
+                </div>
+
+                <p class="small text-muted-sf m-0">
+                    Live availability reflects confirmed seats plus active temporary holds. Expired and cancelled holds are released automatically.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Sticky Reservation Panel -->
+    <div class="col-12 col-lg-5 col-xl-4">
+        <aside class="sf-card sf-booking-panel" aria-label="Seat reservation panel">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Reserve Seats</h2>
+                {% include 'components/_status_badge.html' with status=event.availability_state %}
+            </div>
+            <div class="sf-card-body">
+                {% if user.is_authenticated and user.is_customer %}
+                    {% if existing_hold %}
+                        <div class="mb-4 pb-4 border-bottom" style="border-color: var(--border) !important;" data-hold-box>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <span class="sf-booking-ref">{{ existing_hold.reference }}</span>
+                                {% include 'components/_status_badge.html' with status=existing_hold.display_status %}
+                            </div>
+                            <div class="sf-countdown-box mb-3">
+                                <div>
+                                    <div class="small fw-semibold">Active Hold Expires In</div>
+                                    <div class="text-muted-sf" style="font-size: 0.75rem;">
+                                        {{ existing_hold.seats_count }} seat{{ existing_hold.seats_count|pluralize }} held
+                                    </div>
+                                </div>
+                                <span class="sf-countdown-timer" data-expires-at="{{ existing_hold.expires_at|date:'c' }}">--:--</span>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <form method="post" action="{% url 'bookings:confirm_hold' existing_hold.reference %}" class="d-grid" data-loading-form data-loading-text="Confirming...">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="idempotency_key" value="{{ existing_hold_idempotency_key }}" data-idempotency-input>
+                                    <input type="hidden" name="next" value="{{ request.path }}">
+                                    <button type="submit" class="btn-sf-primary" data-hold-action>
+                                        <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i>
+                                        <span>Confirm Booking</span>
+                                    </button>
+                                </form>
+
+                                <form method="post" action="{% url 'bookings:cancel_hold' existing_hold.reference %}" class="d-grid" data-loading-form data-loading-text="Cancelling...">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.path }}">
+                                    <button type="submit" class="btn-sf-danger-outline" data-hold-action>
+                                        <i data-lucide="x-circle" style="width: 16px; height: 16px;"></i>
+                                        <span>Cancel Hold</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="sf-countdown-box mb-4" style="background-color: var(--surface-subtle); border-color: var(--border);">
+                            <div>
+                                <div class="small fw-semibold">Hold Expiry Window</div>
+                                <div class="text-muted-sf" style="font-size: 0.75rem;">Active holds reserve seats for {{ hold_duration_seconds }}s</div>
+                            </div>
+                            <span class="sf-countdown-timer" style="color: var(--muted);">02:00</span>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'bookings:create_hold' event.slug %}" data-loading-form data-loading-text="Placing Hold...">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label for="sfSeatQty" class="sf-form-label">Number of Seats</label>
+                            <div class="d-flex align-items-center justify-content-between gap-3">
+                                <div class="sf-seat-qty-control" data-qty-control>
+                                    <button type="button" class="sf-seat-qty-btn" data-qty-dec aria-label="Decrease seats">&minus;</button>
+                                    <input id="sfSeatQty"
+                                           type="number"
+                                           name="seats_count"
+                                           class="sf-seat-qty-input"
+                                           value="1"
+                                           min="1"
+                                           max="{% if event.available_seats > 0 %}{{ event.available_seats }}{% else %}1{% endif %}"
+                                           required>
+                                    <button type="button" class="sf-seat-qty-btn" data-qty-inc aria-label="Increase seats">+</button>
+                                </div>
+                                <span class="small text-muted-sf"><span data-available-inline>{{ event.available_seats }}</span> available</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn-sf-primary" data-hold-submit {% if event.available_seats <= 0 %}disabled{% endif %}>
+                                <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+                                <span>{% if event.available_seats <= 0 %}Sold Out{% else %}Hold Seats{% endif %}</span>
+                            </button>
+                        </div>
+                    </form>
+                {% elif user.is_authenticated and user.is_organiser %}
+                    <p class="text-muted-sf small mb-3">
+                        You are signed in as an <strong>Organiser</strong>. Seat holds and customer bookings are available to Customer accounts.
+                    </p>
+                    {% if user.id == event.organiser_id %}
+                        <a href="{% url 'events:manage_detail' event.slug %}" class="btn-sf-primary w-100">
+                            <i data-lucide="settings-2" style="width: 16px; height: 16px;"></i>
+                            <span>Manage This Event</span>
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted-sf small mb-4">
+                        Sign in with a Customer account to place a temporary seat hold and confirm your reservation.
+                    </p>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn-sf-primary">
+                            <i data-lucide="log-in" style="width: 16px; height: 16px;"></i>
+                            <span>Sign In to Reserve</span>
+                        </a>
+                        <a href="{% url 'accounts:register' %}" class="btn-sf-secondary">
+                            <span>Create Customer Account</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</div>
+{% endblock %}

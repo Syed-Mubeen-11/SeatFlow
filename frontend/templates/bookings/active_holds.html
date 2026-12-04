@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Active Holds{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/bookings.css' %}" rel="stylesheet">
+<link href="{% static 'css/events.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <h1 class="sf-page-title">Active Holds</h1>
+        <p class="sf-page-subtitle">Temporary seat holds awaiting confirmation before their expiry window closes.</p>
+    </div>
+    <a href="{% url 'bookings:my_bookings' %}" class="btn-sf-secondary">
+        <i data-lucide="ticket" style="width: 16px; height: 16px;"></i>
+        <span>All Bookings</span>
+    </a>
+</div>
+
+<div class="sf-phase-notice mb-4">
+    <i data-lucide="clock" class="sf-notice-icon" style="width: 18px; height: 18px;"></i>
+    <div>
+        <strong>Temporary Seat Holds:</strong> Held seats are reserved exclusively for you until the countdown expires.
+        Confirm your booking before 00:00, or cancel the hold to release seats immediately.
+    </div>
+</div>
+
+{% if holds %}
+    <div class="row g-4">
+        {% for hold in holds %}
+            <div class="col-12 col-md-6 col-xl-4">
+                {% include 'components/_booking_card.html' with booking=hold %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    {% url 'events:explore' as explore_url %}
+    {% include 'components/_empty_state.html' with icon="clock" title="No active seat holds" message="You don't currently have any temporary holds. Explore upcoming events to reserve your place." action_url=explore_url action_label="Explore Events" action_icon="compass" %}
+{% endif %}
+{% endblock %}

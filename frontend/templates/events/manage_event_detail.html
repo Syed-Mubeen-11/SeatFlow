@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Manage: {{ event.title }}{% endblock %}
+
+{% block content %}
+<div class="sf-page-header">
+    <div>
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <a href="{% url 'events:manage_list' %}" class="btn-sf-ghost ps-0 py-1">
+                <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+                <span>Manage Events</span>
+            </a>
+        </div>
+        <h1 class="sf-page-title">{{ event.title }}</h1>
+        <p class="sf-page-subtitle">{{ event.date|date:"l, M j, Y" }} &middot; {{ event.start_time|time:"g:i A" }} &middot; {{ event.venue }}</p>
+    </div>
+    <a href="{% url 'events:detail' event.slug %}" class="btn-sf-secondary">
+        <i data-lucide="external-link" style="width: 16px; height: 16px;"></i>
+        <span>View Public Page</span>
+    </a>
+</div>
+
+<!-- Event Statistics -->
+<section class="row g-4 mb-4" aria-label="Event capacity statistics">
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Total Capacity" value=event.total_capacity icon="users" tone="accent" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Available Seats" value=event.available_seats icon="armchair" tone="success" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Active Holds" value=event.active_held_seats icon="clock" tone="warning" %}
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        {% include 'components/_stat_card.html' with label="Confirmed Seats" value=event.confirmed_seats icon="check-circle-2" tone="primary" %}
+    </div>
+</section>
+
+<div class="row g-4">
+    <!-- Edit Event Details Form -->
+    <div class="col-12 col-lg-6">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Update Event &amp; Capacity</h2>
+                {% include 'components/_status_badge.html' with status=event.availability_state %}
+            </div>
+            <div class="sf-card-body">
+                <form method="post" enctype="multipart/form-data" novalidate data-loading-form data-loading-text="Saving updates...">
+                    {% csrf_token %}
+                    {% include 'components/_form_field.html' with field=form.title %}
+                    {% include 'components/_form_field.html' with field=form.description %}
+
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            {% include 'components/_form_field.html' with field=form.category %}
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            {% include 'components/_form_field.html' with field=form.total_capacity %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-12 col-sm-6">
+                            {% include 'components/_form_field.html' with field=form.date %}
+                        </div>
+                        <div class="col-12 col-sm-6">
+                            {% include 'components/_form_field.html' with field=form.start_time %}
+                        </div>
+                    </div>
+
+                    {% include 'components/_form_field.html' with field=form.venue %}
+                    {% include 'components/_form_field.html' with field=form.image %}
+
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="submit" class="btn-sf-primary">
+                            <i data-lucide="save" style="width: 16px; height: 16px;"></i>
+                            <span>Save Event Updates</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bookings & Active Holds for This Event -->
+    <div class="col-12 col-lg-6">
+        {% if event_holds %}
+            <div class="sf-card mb-4">
+                <div class="sf-card-header">
+                    <h2 class="h5 fw-bold m-0">Active Seat Holds</h2>
+                    <span class="small text-muted-sf">{{ event_holds.count }} active</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Hold Ref</th>
+                                <th>Customer</th>
+                                <th>Seats</th>
+                                <th class="pe-4">Expires</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hold in event_holds %}
+                                <tr>
+                                    <td class="ps-4"><span class="sf-booking-ref">{{ hold.reference }}</span></td>
+                                    <td>
+                                        <div class="fw-semibold small">{{ hold.customer.full_name }}</div>
+                                        <div class="text-muted-sf" style="font-size: 0.75rem;">{{ hold.customer.email }}</div>
+                                    </td>
+                                    <td class="fw-semibold">{{ hold.seats_count }}</td>
+                                    <td class="pe-4 small">
+                                        <span class="sf-countdown-timer" style="font-size: 0.85rem;" data-expires-at="{{ hold.expires_at|date:'c' }}">--:--</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Bookings for This Event</h2>
+                <span class="small text-muted-sf">{{ event_bookings.count }} record{{ event_bookings.count|pluralize }}</span>
+            </div>
+            {% if event_bookings %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th class="ps-4">Reference</th>
+                                <th>Customer</th>
+                                <th>Seats</th>
+                                <th class="pe-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in event_bookings %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <a href="{% url 'bookings:detail' booking.reference %}" class="sf-booking-ref text-decoration-none">
+                                            {{ booking.reference }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold small">{{ booking.customer.full_name }}</div>
+                                        <div class="text-muted-sf" style="font-size: 0.75rem;">{{ booking.customer.email }}</div>
+                                    </td>
+                                    <td class="fw-semibold">{{ booking.seats_count }}</td>
+                                    <td class="pe-4">
+                                        {% include 'components/_status_badge.html' with status=booking.display_status %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="sf-card-body text-center py-5">
+                    <p class="text-muted-sf mb-0">No confirmed or cancelled bookings recorded for this event yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

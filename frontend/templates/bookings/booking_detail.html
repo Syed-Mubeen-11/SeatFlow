@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Booking {{ booking.reference }}{% endblock %}
+
+{% block extra_css %}
+<link href="{% static 'css/bookings.css' %}" rel="stylesheet">
+<link href="{% static 'css/events.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    {% if user.is_organiser %}
+        <a href="{% url 'bookings:organiser_overview' %}" class="btn-sf-ghost ps-0">
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+            <span>Back to Booking Overview</span>
+        </a>
+    {% else %}
+        <a href="{% url 'bookings:my_bookings' %}" class="btn-sf-ghost ps-0">
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px;"></i>
+            <span>Back to My Bookings</span>
+        </a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="sf-booking-ref">{{ booking.reference }}</span>
+                    {% include 'components/_status_badge.html' with status=booking.display_status %}
+                </div>
+                <span class="small text-muted-sf">Confirmed {{ booking.created_at|date:"M j, Y · g:i A" }}</span>
+            </div>
+            <div class="sf-card-body">
+                <div class="d-flex flex-column flex-md-row gap-4 mb-4 pb-4 border-bottom" style="border-color: var(--border) !important;">
+                    {% if booking.event.image %}
+                        <img src="{{ booking.event.image.url }}" alt="{{ booking.event.title }}" class="rounded-3 object-fit-cover" style="width: 180px; height: 120px;">
+                    {% else %}
+                        <img src="{% static booking.event.cover_static_path %}" alt="{{ booking.event.title }}" class="rounded-3 object-fit-cover" style="width: 180px; height: 120px;">
+                    {% endif %}
+                    <div>
+                        <span class="sf-badge sf-badge-category mb-2">{{ booking.event.get_category_display }}</span>
+                        <h1 class="h3 fw-bold mb-2">{{ booking.event.title }}</h1>
+                        <div class="sf-event-meta mb-0">
+                            <div class="sf-event-meta-row">
+                                <i data-lucide="calendar" style="width: 15px; height: 15px;"></i>
+                                <span>{{ booking.event.date|date:"l, M j, Y" }} &middot; {{ booking.event.start_time|time:"g:i A" }}</span>
+                            </div>
+                            <div class="sf-event-meta-row">
+                                <i data-lucide="map-pin" style="width: 15px; height: 15px;"></i>
+                                <span>{{ booking.event.venue }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12 col-sm-4">
+                        <div class="sf-metric-tile">
+                            <div class="small text-muted-sf">Seats Reserved</div>
+                            <div class="h4 fw-bold m-0 mt-1">{{ booking.seats_count }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="sf-metric-tile">
+                            <div class="small text-muted-sf">Attendee</div>
+                            <div class="fw-bold mt-1 text-truncate">{{ booking.customer.full_name }}</div>
+                            <div class="small text-muted-sf text-truncate">{{ booking.customer.email }}</div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-4">
+                        <div class="sf-metric-tile">
+                            <div class="small text-muted-sf">Organiser</div>
+                            <div class="fw-bold mt-1 text-truncate">
+                                {{ booking.event.organiser.organization_name|default:booking.event.organiser.full_name }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top small text-muted-sf d-flex flex-wrap justify-content-between gap-2" style="border-color: var(--border) !important;">
+                    <span>Idempotency Key: <code>{{ booking.idempotency_key }}</code></span>
+                    {% if booking.cancelled_at %}
+                        <span>Cancelled: {{ booking.cancelled_at|date:"M j, Y · g:i A" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="sf-card">
+            <div class="sf-card-header">
+                <h2 class="h5 fw-bold m-0">Reservation Actions</h2>
+            </div>
+            <div class="sf-card-body">
+                {% if user.id == booking.customer_id %}
+                    <div class="d-grid gap-2 mb-3">
+                        {% if booking.is_cancellable %}
+                            <form method="post"
+                                  action="{% url 'bookings:cancel_booking' booking.reference %}"
+                                  class="d-grid"
+                                  data-loading-form
+                                  data-loading-text="Cancelling..."
+                                  data-confirm-message="Cancel booking {{ booking.reference }} ({{ booking.seats_count }} seat{{ booking.seats_count|pluralize }}) and release seats back to {{ booking.event.title }}?">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-sf-danger-outline">
+                                    <i data-lucide="ban" style="width: 16px; height: 16px;"></i>
+                                    <span>Cancel Booking</span>
+                                </button>
+                            </form>
+                        {% elif booking.status == 'CONFIRMED' %}
+                            <div class="small text-muted-sf p-2 rounded-2" style="background-color: var(--surface-subtle);">
+                                Past event bookings are no longer eligible for cancellation.
+                            </div>
+                        {% endif %}
+
+                        <a href="{% url 'events:detail' booking.event.slug %}" class="btn-sf-secondary">
+                            <span>View Event Page</span>
+                        </a>
+                        <a href="{% url 'bookings:my_bookings' %}" class="btn-sf-ghost">
+                            <span>All My Bookings</span>
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="d-grid gap-2 mb-3">
+                        <a href="{% url 'events:manage_detail' booking.event.slug %}" class="btn-sf-primary">
+                            <span>Manage Event</span>
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
